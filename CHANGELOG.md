@@ -92,6 +92,7 @@ Noch kein Release. Bisheriger Stand (Details in [ROADMAP.md](ROADMAP.md)):
 
 ### Security
 
+- Abhängigkeiten mit Sicherheitsmeldungen aktualisiert: im PHP-Backend u. a. Slim, slim/psr7, mail-mime-parser und html5-php, in den Build-Werkzeugen der PWA u. a. Nuxt, Vite, node-forge, cross-spawn und tar; die Ausnahmeliste für `pnpm audit` ist damit leer. **Betreiber:** Images neu bauen (`docker compose up -d --build`), keine Migration oder `.env`-Änderung
 - Anmeldung: Bei unbekannter E-Mail dauert die Prüfung jetzt so lange wie bei falschem Passwort (fester Dummy-Hash statt eines pro Request neu berechneten); vorher verriet die Antwortzeit im PHP-Backend, ob die Adresse existiert
 - ASVS-Review (#56), letzte Punkte: Mail-Verbindungen nur noch auf Standard-Ports (IMAP 143/993, SMTP 25/465/587/2525), damit ein Konto nicht als Port-Scanner dient; neuer Fehlercode `BLOCKED_PORT`. **Betreiber:** Konten auf anderen Ports schlagen nun fehl – Port umstellen oder in `.env` per `MAIL_EXTRA_PORTS=1143,10465` freigeben (neu, optional, an api und worker durchgereicht)
 - **Betreiber:** Neue optionale Variable `COOKIE_SECURE` (`1`/`0`) für das `Secure`-Flag des Session-Cookies, z. B. `1` hinter einem eigenen TLS-Proxy vor caddy mit `DOMAIN=:80`

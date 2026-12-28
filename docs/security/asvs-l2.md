@@ -273,7 +273,7 @@ eingestuft. M4 betrifft echte Zugangsdaten gegenüber einem Netzwerkangreifer un
 
 **N5 – Supply Chain: keine Abhängigkeitsprüfung, Images nicht gepinnt**
 
-- **Status:** behoben. `.github/dependabot.yml` (npm/pnpm, composer für `apps/server-php`, GitHub Actions, Docker, Compose; wöchentlich) und `permissions: contents: read` in `.github/workflows/ci.yml`. Dazu `pnpm audit --prod --audit-level=high` und `composer audit` als blockierende CI-Schritte. Die Advisories ohne Patch in den Nuxt-Build-Werkzeugen von `apps/web` – das Web-Image liefert nur statische Dateien mit nginx aus – sind mit Begründung in `pnpm-workspace.yaml` (`auditConfig.ignoreGhsas`) ausgenommen. Images bleiben bewusst ohne Digest (siehe Abweichungen).
+- **Status:** behoben. `.github/dependabot.yml` (npm/pnpm, composer für `apps/server-php`, GitHub Actions, Docker, Compose; wöchentlich) und `permissions: contents: read` in `.github/workflows/ci.yml`. Dazu `pnpm audit --prod --audit-level=high` und `composer audit` als blockierende CI-Schritte. Ausnahmen gibt es derzeit keine (Stand 2026-12-27); nötige kämen mit Begründung in `pnpm-workspace.yaml` (`audit.ignore`). Images bleiben bewusst ohne Digest (siehe Abweichungen).
 - Beleg (Node, historisch): `.github/workflows/ci.yml` ohne `pnpm audit`/SCA, kein `dependabot.yml`. `docker-compose.yml` nutzte `caddy:2-alpine`, `postgres:17-alpine`, Dockerfiles `node:24-alpine`, `nginx:alpine`, ohne Digest. Die CI-Workflow-Datei setzte keinen `permissions:`-Block.
 - Fix: Dependabot/Renovate für alle Ökosysteme, Audit als CI-Job, `permissions: contents: read`, optional Digests pinnen.
 

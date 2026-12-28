@@ -19,9 +19,16 @@ final class Password
         return password_hash($password, PASSWORD_ARGON2ID, self::OPTIONS);
     }
 
-    public static function verify(string $password, string $hash): bool
+    /**
+     * Pass null when the email is unknown: the password is then checked against
+     * DUMMY_HASH and rejected, so the response takes as long as for a wrong
+     * password (no user enumeration by time).
+     */
+    public static function verify(string $password, ?string $hash): bool
     {
-        return str_starts_with($hash, '$argon2id$') && password_verify($password, $hash);
+        $matches = password_verify($password, $hash ?? self::DUMMY_HASH);
+
+        return $matches && $hash !== null && str_starts_with($hash, '$argon2id$');
     }
 
     /**
@@ -31,12 +38,6 @@ final class Password
      * slower than wrong passwords.
      */
     private const DUMMY_HASH = '$argon2id$v=19$m=19456,t=2,p=1$cmpoSFkyN1dncFU2ZzM4UA$68NWLxd9AEKiKWuvxcTCSIEecV7sp08x9bLDrTvod3A';
-
-    /** Equalizes timing when the email is unknown (no user enumeration by time). */
-    public static function dummyVerify(string $password): void
-    {
-        password_verify($password, self::DUMMY_HASH);
-    }
 
     /** Minimum requirements for a new password (setup and password change). */
     public static function isAcceptable(string $password): bool

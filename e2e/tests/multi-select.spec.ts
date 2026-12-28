@@ -8,7 +8,8 @@ test('select three messages and archive them, online and offline', async ({ brow
   const run = Date.now()
   const subjects = [1, 2, 3, 4, 5, 6].map((i) => `Auswahl ${run} ${i}`)
   // One second apart: the list order (newest first) is 6, 5, 4, ... for sure.
-  const base = Date.now() - 60_000
+  // Not backdated: mail from an earlier test would land inside the range.
+  const base = Date.now()
   for (const [i, subject] of subjects.entries()) {
     await deliver(MAILBOX_A, textMail(MAILBOX_A, subject, 'x', new Date(base + i * 1000)))
   }
