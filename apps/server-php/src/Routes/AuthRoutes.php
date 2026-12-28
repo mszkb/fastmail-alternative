@@ -121,12 +121,9 @@ final class AuthRoutes
         }
         /** @var array{id: string, password_hash: string}|false $user */
         $user = Database::run($this->db->pdo(), 'SELECT id, password_hash FROM `user` WHERE email_lower = LOWER(?)', [$credentials['email']])->fetch();
-        if ($user === false) {
-            Password::dummyVerify($credentials['password']);
-
-            return $this->authFailure($response, $ip, 'auth.login_failed', 401, 'Invalid email or password');
-        }
-        if (!Password::verify($credentials['password'], $user['password_hash'])) {
+        // Verify before looking at $user: an unknown email must cost a hash, too.
+        $valid = Password::verify($credentials['password'], $user === false ? null : $user['password_hash']);
+        if ($user === false || !$valid) {
             return $this->authFailure($response, $ip, 'auth.login_failed', 401, 'Invalid email or password');
         }
         $this->lockout->recordSuccess($ip);

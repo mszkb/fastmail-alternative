@@ -73,6 +73,18 @@ Issues mit dem Label `ready` arbeitet ein lokaler Runner autonom ab (Ablauf, Lab
 - Für dieses Repo ist der Zugriff auf GitHub per `gh` erlaubt (Issues lesen/anlegen, Labels, Kommentare, PRs) – Ausnahme zur globalen Regel „kein Zugriff auf Repo-Hosting-APIs“.
 - Im Agent-Lauf (Branch `agent/issue-<n>`): nur committen, nie pushen oder Labels ändern. Bei Unklarheit Rückfrage in `QUESTION.md` statt raten; Abschlussbericht in `REPORT.md`. Beide Dateien nie committen.
 
+## Pull Requests selbst mergen
+
+Owner-Entscheidung vom 2026-12-28. Gilt für interaktive Sessions; für den Runner gilt weiter [`docs/process/autonomous-agent.md`](docs/process/autonomous-agent.md).
+
+- **Selbst mergen** (Merge-Commit): PRs, die Claude in der laufenden Session für den Owner geöffnet hat – wenn die CI auf dem aktuellen Stand grün ist, es keine Konflikte gibt und keine Review-Kommentare offen sind.
+- **Vorher fragen** bei:
+  - Datenbank-Migrationen und allem, was beim Upgrade mehr verlangt, als die Images neu zu bauen
+  - größeren Änderungen an Login, Verschlüsselung oder anderen Sicherheitsthemen
+  - neuen Funktionen außerhalb des vereinbarten Umfangs
+  - PRs, die nicht aus der laufenden Session stammen (auch Dependabot)
+- **Danach berichten:** kurz sagen, was gemergt wurde und was noch unfertig oder ungetestet ist. Nach dem Merge die CI auf `main` prüfen.
+
 ## Befehle
 
 Voraussetzung: Node ≥ 24.11 und pnpm ≥ 12 (PWA, Tests; `npm i -g pnpm` oder Corepack), PHP ≥ 8.2 mit `pdo_mysql` und Composer (Backend).

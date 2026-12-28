@@ -105,12 +105,13 @@ Mit der Notlösung kommt die Benachrichtigung erst beim nächsten Abfragezeitpun
 - „Ältere Nachrichten vom Server laden“ am Ende eines Ordners
 - Neue Mail, Antworten, Allen antworten, Weiterleiten mit Absenderauswahl (nur Text, ohne eigene Anhänge)
 - Push über FCM, sonst Abfrage alle 15 Minuten; ist die App offen, aktualisiert ein Push nur die Liste
+- Entwürfe mit automatischem Speichern; Rückgängig nach dem Archivieren, Löschen und Verschieben
 - Andere Geräte in den Einstellungen abmelden
 
 ## Bekannte Einschränkungen
 
 - Kein Offline-Cache: Mails werden nur im Speicher gehalten (#145). Ohne Netz zeigt die App nichts an.
-- Keine Anhänge senden (auch beim Weiterleiten nicht), keine Entwürfe, kein Rückgängig.
-- Konten, Identitäten und Geräte-Widerruf nur in der Web-App.
+- Keine Anhänge senden (auch beim Weiterleiten nicht).
+- Konten und Identitäten nur in der Web-App verwalten.
 - Debug-Build: ohne `ANDROID_DEBUG_KEYSTORE_B64` muss die App vor einem Update deinstalliert werden.
 - Dunkelmodus für Mailinhalte per Farbumkehr: bei aufwendig gestalteten Mails können Farben ungewohnt wirken.
