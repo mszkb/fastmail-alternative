@@ -11,6 +11,7 @@ use Fma\Db\Uuid;
 use Fma\Log\Logger;
 use Fma\Mail\AccountContext;
 use Fma\Mail\FileStore;
+use Fma\Mail\HtmlText;
 use Fma\Mail\ImapClient;
 use Fma\Mail\ImapMailbox;
 use Fma\Mail\MailException;
@@ -474,7 +475,7 @@ final class MessageSyncJob implements JobHandler
             $text = $message->getTextContent();
             if ($text === null) {
                 $html = $message->getHtmlContent();
-                $text = $html === null ? '' : html_entity_decode(strip_tags((string) preg_replace('#<(style|script)\b[^>]*>.*?</\1>#is', '', $html)), \ENT_QUOTES | \ENT_HTML5, 'UTF-8');
+                $text = $html === null ? '' : HtmlText::toText($html);
             }
             $text = self::truncateUtf8(trim($text), self::MAX_TEXT_PLAIN_BYTES);
             $references = self::normalizeReferences((string) $message->getHeader('References')?->getRawValue());

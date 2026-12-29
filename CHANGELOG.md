@@ -72,6 +72,7 @@ Noch kein Release. Bisheriger Stand (Details in [ROADMAP.md](ROADMAP.md)):
 
 ### Fixed
 
+- Vorschau und Zitat von reinen HTML-Mails (z. B. Newsletter): Überschriften, Absätze, Listen und Tabellenzellen klebten ohne Abstand aneinander („Neue BücherDrei Empfehlungen“). Gilt für neu synchronisierte Mails; bereits gespeicherte behalten ihre Vorschau. Keine Betreiber-Änderung
 - Große Anhänge herunterladen (#175): Der Server hält beim Download nur noch etwa das Doppelte der Mailgröße im Speicher statt etwa des Fünffachen (25-MB-Anhang: 69 statt 172 MB) und liefert den Anhang als Stream aus. Reicht PHPs `memory_limit` trotzdem nicht, kommt eine klare Meldung (503) statt eines Abbruchs. Keine Betreiber-Änderung
 - Anmeldefehler beim Senden (#176): Lehnt der SMTP-Server die Zugangsdaten ab (z. B. widerrufenes App-Passwort), steht das Konto jetzt wie beim Sync auf „Anmeldung fehlgeschlagen“ mit Hinweis in der Kontoleiste, statt nur die Mail im Postausgang scheitern zu lassen. Bis neue Zugangsdaten gespeichert sind, laufen keine weiteren Sendeversuche des Kontos; danach lässt sich die Mail im Postausgang erneut senden. Andere Konten sind nicht betroffen. Keine Betreiber-Änderung
 - Worker nach Neustart der Datenbank: Startete MariaDB neu (z. B. einmalig nach einem Versions-Upgrade), blieb der Dauer-Worker mit der toten Verbindung hängen und arbeitete keine Jobs mehr ab, bis er von Hand neu gestartet wurde. Er verbindet sich jetzt beim nächsten Durchlauf neu

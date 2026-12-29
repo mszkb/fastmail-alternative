@@ -80,10 +80,10 @@ final class MessageSyncTest extends DatabaseTestCase
         return ImapClient::connect($this->policy, new HostConfig($this->greenmail, 3143, false, $user, 'pw'));
     }
 
-    private function append(string $user, string $subject, string $messageId, string $flags = '', string $extraHeaders = '', string $body = "Hallo Welt\r\n", string $date = 'Mon, 5 Oct 2026 10:00:00 +0000', string $mailbox = 'INBOX'): void
+    private function append(string $user, string $subject, string $messageId, string $flags = '', string $extraHeaders = '', string $body = "Hallo Welt\r\n", string $date = 'Mon, 5 Oct 2026 10:00:00 +0000', string $mailbox = 'INBOX', string $contentType = 'text/plain'): void
     {
         $mail = "From: \"Alice Example\" <alice@example.org>\r\nTo: Bob <bob@example.org>\r\nSubject: {$subject}\r\nMessage-ID: {$messageId}\r\n"
-            . "Date: {$date}\r\n{$extraHeaders}Content-Type: text/plain; charset=utf-8\r\n\r\n{$body}";
+            . "Date: {$date}\r\n{$extraHeaders}Content-Type: {$contentType}; charset=utf-8\r\n\r\n{$body}";
         $imap = $this->imap($user);
         $imap->command("APPEND {$mailbox} ({$flags}) {" . \strlen($mail) . "+}\r\n" . $mail);
         $imap->logout();
@@ -328,6 +328,19 @@ final class MessageSyncTest extends DatabaseTestCase
         self::assertSame(['<keep@thread.test>'], array_keys($this->threads($a['account'])));
         self::assertFalse(Database::run(self::$db->pdo(), 'SELECT 1 FROM thread WHERE id = ?', [$gone])->fetchColumn());
         self::assertSame(1, (int) Database::run(self::$db->pdo(), 'SELECT COUNT(*) FROM thread WHERE account_id = ?', [$a['account']])->fetchColumn());
+    }
+
+    public function testHtmlOnlyMailKeepsWordsApartInSnippetAndText(): void
+    {
+        $a = $this->setUpAccount();
+        $this->append($a['user'], 'Newsletter', '<html@example.org>', body: "<h1>Neue Bücher</h1><p>Drei Empfehlungen</p>\r\n", contentType: 'text/html');
+        self::assertTrue($this->sync($a['account'], ['folderId' => $a['folder']]));
+
+        $id = $this->messages($a['folder'], $a['dek'])[0]['id'];
+        /** @var array{snippet_enc: string, text_plain_enc: string} $row */
+        $row = Database::run(self::$db->pdo(), 'SELECT m.snippet_enc, mb.text_plain_enc FROM message m JOIN message_body mb ON mb.message_id = m.id WHERE m.id = ?', [$id])->fetch();
+        self::assertSame("Neue Bücher\n\nDrei Empfehlungen", Envelope::decryptField($a['dek'], $row['snippet_enc'], Envelope::messageFieldAad('snippet', $id)));
+        self::assertSame("Neue Bücher\n\nDrei Empfehlungen", Envelope::decryptField($a['dek'], $row['text_plain_enc'], Envelope::messageFieldAad('text', $id)));
     }
 
     public function testSkipsBodiesAboveMaxRawMessageBytes(): void
